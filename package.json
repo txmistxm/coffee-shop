@@ -1,0 +1,21 @@
+{
+  "name": "coffee-shop",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.3",
+    "typescript": "~6.0"
+  },
+  "description": "",
+  "main": "index.js",
+  "dependencies": {
+    "undici-types": "^7.24.6"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
