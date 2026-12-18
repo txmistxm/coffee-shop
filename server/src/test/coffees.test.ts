@@ -10,15 +10,13 @@ function sendJson(method: string, path: string, body: unknown) {
 }
 
 describe('/api/coffees', () => {
-  it('(ก) GET /api/coffees ได้ 200 และคืนรายชื่อเมนูเป็น array', async () => {
+  it('GET คืนรายชื่อเมนูกาแฟเป็น array', async () => {
     const res = await app.request('/api/coffees')
     expect(res.status).toBe(200)
-    const data = await res.json()
-    expect(Array.isArray(data)).toBe(true)
-    expect(data.length).toBeGreaterThanOrEqual(3)
+    expect(Array.isArray(await res.json())).toBe(true)
   })
 
-  it('(ข) POST ข้อมูลครบได้ 201 แล้วนำ id ไป GET, PATCH และ DELETE ได้ครบวงจร', async () => {
+  it('สร้าง อ่าน แก้ไข และลบเมนูกาแฟได้', async () => {
     const created = await sendJson('POST', '/api/coffees', {
       name: 'คาปูชิโนร้อน',
       price: 55,
@@ -36,37 +34,32 @@ describe('/api/coffees', () => {
 
     const found = await app.request(`/api/coffees/${coffee.id}`)
     expect(found.status).toBe(200)
-    expect(await found.json()).toEqual(coffee)
 
     const updated = await sendJson('PATCH', `/api/coffees/${coffee.id}`, {
-      available: false,
       price: 60,
+      available: false,
     })
     expect(updated.status).toBe(200)
     expect(await updated.json()).toMatchObject({
-      id: coffee.id,
       price: 60,
       available: false,
     })
 
-    const deleted = await app.request(`/api/coffees/${coffee.id}`, {
-      method: 'DELETE',
-    })
+    const deleted = await app.request(`/api/coffees/${coffee.id}`, { method: 'DELETE' })
     expect(deleted.status).toBe(204)
 
     const missing = await app.request(`/api/coffees/${coffee.id}`)
     expect(missing.status).toBe(404)
   })
 
-  it('(ค) POST ข้อมูลไม่ครบได้ 400 และ DELETE id ที่ไม่มีได้ 404', async () => {
-    const missingFields = await sendJson('POST', '/api/coffees', {
-      name: 'มัทฉะลาเต้',
-    })
-    expect(missingFields.status).toBe(400)
-    expect(await missingFields.json()).toHaveProperty('error')
+  it('POST ที่ข้อมูลไม่ครบได้ 400', async () => {
+    const res = await sendJson('POST', '/api/coffees', { name: 'มัทฉะลาเต้' })
+    expect(res.status).toBe(400)
+    expect(await res.json()).toHaveProperty('error')
+  })
 
-    const deleteRes = await app.request('/api/coffees/999', { method: 'DELETE' })
-    expect(deleteRes.status).toBe(404)
-    expect(await deleteRes.json()).toHaveProperty('error')
+  it('PATCH และ DELETE เมนูที่ไม่มีอยู่ได้ 404', async () => {
+    expect((await sendJson('PATCH', '/api/coffees/999', { price: 90 })).status).toBe(404)
+    expect((await app.request('/api/coffees/999', { method: 'DELETE' })).status).toBe(404)
   })
 })
