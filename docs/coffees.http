@@ -29,3 +29,9 @@ Content-Type: application/json
 
 ### เมนูที่ไม่มีอยู่ ต้องได้ 404
 GET {{baseUrl}}/coffees/999
+
+### แก้ไขสถานะ available เป็น false
+PATCH {{baseUrl}}/coffees/1
+Content-Type: application/json
+
+{ "available": false }
